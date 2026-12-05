@@ -99,7 +99,7 @@ async function generateSheetPdfBlob(invoiceNo: string) {
   container.style.top = "0";
   container.style.left = "-10000px";
   container.style.width = "210mm";
-  container.style.minHeight = "276mm";
+  container.style.minHeight = "284mm";
   container.style.zIndex = "-9999";
   container.style.backgroundColor = "#ffffff";
   container.style.margin = "0";
@@ -110,7 +110,7 @@ async function generateSheetPdfBlob(invoiceNo: string) {
   clonedNode.id = "tax-invoice-export-clone";
   clonedNode.style.transform = "none";
   clonedNode.style.width = "210mm";
-  clonedNode.style.minHeight = "276mm";
+  clonedNode.style.minHeight = "284mm";
   clonedNode.style.boxSizing = "border-box";
   clonedNode.style.margin = "0";
   clonedNode.style.boxShadow = "none";
@@ -157,7 +157,7 @@ async function generateSheetPdfBlob(invoiceNo: string) {
   });
 
   const pageW = 210;
-  const pageH = 276;
+  const pageH = 284;
   const imgData = canvas.toDataURL("image/jpeg", 0.98);
   const contentHeightMm = (canvas.height * pageW) / canvas.width;
 
