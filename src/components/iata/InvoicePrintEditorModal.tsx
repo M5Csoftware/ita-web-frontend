@@ -455,6 +455,7 @@ export function InvoicePrintEditorModal({
                 <div>
                   <label className={FIELD_LABEL}>Invoice Date</label>
                   <input
+                    type="date"
                     className={INPUT_BASE}
                     value={data.invoice.invoiceDate}
                     onChange={(e) =>
@@ -465,6 +466,7 @@ export function InvoicePrintEditorModal({
                 <div>
                   <label className={FIELD_LABEL}>Due Date</label>
                   <input
+                    type="date"
                     className={INPUT_BASE}
                     value={data.invoice.dueDate}
                     onChange={(e) => updateInvoice("dueDate", e.target.value)}
@@ -570,6 +572,22 @@ export function InvoicePrintEditorModal({
                     onChange={(e) => updateCompany("tel", e.target.value)}
                   />
                 </div>
+                <div>
+                  <label className={FIELD_LABEL}>CIN No.</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.company.cinNo}
+                    onChange={(e) => updateCompany("cinNo", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Logo URL</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.company.logoUrl}
+                    onChange={(e) => updateCompany("logoUrl", e.target.value)}
+                  />
+                </div>
               </div>
             </div>
 
@@ -641,12 +659,165 @@ export function InvoicePrintEditorModal({
                   />
                 </div>
                 <div>
+                  <label className={FIELD_LABEL}>MAWB Date</label>
+                  <input
+                    type="date"
+                    className={INPUT_BASE}
+                    value={data.logistics.mawbDate}
+                    onChange={(e) => updateLogistics("mawbDate", e.target.value)}
+                  />
+                </div>
+                <div>
                   <label className={FIELD_LABEL}>HAWB No.</label>
                   <input
                     className={INPUT_BASE}
                     value={data.logistics.hawbNo}
                     onChange={(e) => updateLogistics("hawbNo", e.target.value)}
                   />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>HAWB Date</label>
+                  <input
+                    type="date"
+                    className={INPUT_BASE}
+                    value={data.logistics.hawbDate}
+                    onChange={(e) => updateLogistics("hawbDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>SB No.</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.sbNo}
+                    onChange={(e) => updateLogistics("sbNo", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>SB Date</label>
+                  <input
+                    type="date"
+                    className={INPUT_BASE}
+                    value={data.logistics.sbDate}
+                    onChange={(e) => updateLogistics("sbDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>BOE No.</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.boeNo}
+                    onChange={(e) => updateLogistics("boeNo", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>BOE Date</label>
+                  <input
+                    type="date"
+                    className={INPUT_BASE}
+                    value={data.logistics.boeDate}
+                    onChange={(e) => updateLogistics("boeDate", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Exporter Inv No.</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.exporterInvNo}
+                    onChange={(e) =>
+                      updateLogistics("exporterInvNo", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Exporter Inv Date</label>
+                  <input
+                    type="date"
+                    className={INPUT_BASE}
+                    value={data.logistics.exporterInvDate}
+                    onChange={(e) =>
+                      updateLogistics("exporterInvDate", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Cargo Type</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.cargoType}
+                    onChange={(e) =>
+                      updateLogistics("cargoType", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Volume</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.volume}
+                    onChange={(e) => updateLogistics("volume", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Packages</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.packages}
+                    onChange={(e) =>
+                      updateLogistics("packages", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Net Weight</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.netWeight}
+                    onChange={(e) =>
+                      updateLogistics("netWeight", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Gross Wt / Unit</label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <input
+                      className={`${INPUT_BASE} col-span-2`}
+                      placeholder="Gross"
+                      value={data.logistics.grossWeight}
+                      onChange={(e) =>
+                        updateLogistics("grossWeight", e.target.value)
+                      }
+                    />
+                    <input
+                      className={INPUT_BASE}
+                      placeholder="Unit"
+                      value={data.logistics.grossWeightUnit}
+                      onChange={(e) =>
+                        updateLogistics("grossWeightUnit", e.target.value)
+                      }
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Chargeable Wt / Unit</label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <input
+                      className={`${INPUT_BASE} col-span-2`}
+                      placeholder="Chg"
+                      value={data.logistics.chargeableWeight}
+                      onChange={(e) =>
+                        updateLogistics("chargeableWeight", e.target.value)
+                      }
+                    />
+                    <input
+                      className={INPUT_BASE}
+                      placeholder="Unit"
+                      value={data.logistics.chargeableWeightUnit}
+                      onChange={(e) =>
+                        updateLogistics("chargeableWeightUnit", e.target.value)
+                      }
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className={FIELD_LABEL}>Flight No.</label>
@@ -661,6 +832,7 @@ export function InvoicePrintEditorModal({
                 <div>
                   <label className={FIELD_LABEL}>Flight Date</label>
                   <input
+                    type="date"
                     className={INPUT_BASE}
                     value={data.logistics.flightDate}
                     onChange={(e) =>
@@ -669,35 +841,60 @@ export function InvoicePrintEditorModal({
                   />
                 </div>
                 <div>
-                  <label className={FIELD_LABEL}>Packages</label>
+                  <label className={FIELD_LABEL}>Airline</label>
                   <input
                     className={INPUT_BASE}
-                    value={data.logistics.packages}
+                    value={data.logistics.airline}
+                    onChange={(e) => updateLogistics("airline", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Shipper Ref.</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.shipperRef}
                     onChange={(e) =>
-                      updateLogistics("packages", e.target.value)
+                      updateLogistics("shipperRef", e.target.value)
                     }
                   />
                 </div>
                 <div>
-                  <label className={FIELD_LABEL}>Gross / Chargeable Wt</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      className={INPUT_BASE}
-                      placeholder="Gross"
-                      value={data.logistics.grossWeight}
-                      onChange={(e) =>
-                        updateLogistics("grossWeight", e.target.value)
-                      }
-                    />
-                    <input
-                      className={INPUT_BASE}
-                      placeholder="Chg"
-                      value={data.logistics.chargeableWeight}
-                      onChange={(e) =>
-                        updateLogistics("chargeableWeight", e.target.value)
-                      }
-                    />
-                  </div>
+                  <label className={FIELD_LABEL}>Inco Terms</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.incoTerms}
+                    onChange={(e) =>
+                      updateLogistics("incoTerms", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Shipper</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.shipper}
+                    onChange={(e) => updateLogistics("shipper", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Consignee</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.consignee}
+                    onChange={(e) =>
+                      updateLogistics("consignee", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Place of Receipt</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.placeOfReceipt}
+                    onChange={(e) =>
+                      updateLogistics("placeOfReceipt", e.target.value)
+                    }
+                  />
                 </div>
                 <div>
                   <label className={FIELD_LABEL}>Loading Port</label>
@@ -706,6 +903,26 @@ export function InvoicePrintEditorModal({
                     value={data.logistics.loadingPort}
                     onChange={(e) =>
                       updateLogistics("loadingPort", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Discharge Port</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.dischargePort}
+                    onChange={(e) =>
+                      updateLogistics("dischargePort", e.target.value)
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Place of Delivery</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.logistics.placeOfDelivery}
+                    onChange={(e) =>
+                      updateLogistics("placeOfDelivery", e.target.value)
                     }
                   />
                 </div>
@@ -768,7 +985,20 @@ export function InvoicePrintEditorModal({
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <div className="grid grid-cols-5 gap-2">
+                    <div className="grid grid-cols-6 gap-2">
+                      <div>
+                        <label className={FIELD_LABEL}>Rate</label>
+                        <input
+                          type="number"
+                          className={INPUT_BASE}
+                          value={item.rate}
+                          onChange={(e) =>
+                            updateItem(item.id, {
+                              rate: Number(e.target.value) || 0,
+                            })
+                          }
+                        />
+                      </div>
                       <div>
                         <label className={FIELD_LABEL}>Amount</label>
                         <input
@@ -879,6 +1109,98 @@ export function InvoicePrintEditorModal({
                     onChange={(e) => updateBank("neftRtgs", e.target.value)}
                   />
                 </div>
+                <div>
+                  <label className={FIELD_LABEL}>Swift Code</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.bank.swiftCode}
+                    onChange={(e) => updateBank("swiftCode", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>IRN</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.bank.irn}
+                    onChange={(e) => updateBank("irn", e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Advance Received</label>
+                  <input
+                    type="number"
+                    className={INPUT_BASE}
+                    value={data.summary.advanceReceived}
+                    onChange={(e) =>
+                      setData((prev) =>
+                        recalcInvoiceData({
+                          ...prev,
+                          summary: {
+                            ...prev.summary,
+                            advanceReceived: Number(e.target.value) || 0,
+                          },
+                        }),
+                      )
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={FIELD_LABEL}>Round Off</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    className={INPUT_BASE}
+                    value={data.summary.roundOff}
+                    onChange={(e) =>
+                      setData((prev) =>
+                        recalcInvoiceData({
+                          ...prev,
+                          summary: {
+                            ...prev.summary,
+                            roundOff: Number(e.target.value) || 0,
+                          },
+                        }),
+                      )
+                    }
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className={FIELD_LABEL}>
+                    Tax Payable on Reverse Charge
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    className={INPUT_BASE}
+                    value={data.summary.taxPayableOnReverseCharge}
+                    onChange={(e) =>
+                      setData((prev) => ({
+                        ...prev,
+                        summary: {
+                          ...prev.summary,
+                          taxPayableOnReverseCharge:
+                            Number(e.target.value) || 0,
+                        },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className={FIELD_LABEL}>Amount in Words (INR)</label>
+                  <input
+                    className={INPUT_BASE}
+                    value={data.summary.amountInWords}
+                    onChange={(e) =>
+                      setData((prev) => ({
+                        ...prev,
+                        summary: {
+                          ...prev.summary,
+                          amountInWords: e.target.value,
+                        },
+                      }))
+                    }
+                  />
+                </div>
                 <div className="col-span-2">
                   <label className={FIELD_LABEL}>Remark</label>
                   <input
@@ -888,6 +1210,25 @@ export function InvoicePrintEditorModal({
                       setData((prev) => ({
                         ...prev,
                         summary: { ...prev.summary, remark: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className={FIELD_LABEL}>
+                    Terms &amp; Conditions (one per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    className={INPUT_BASE}
+                    value={data.summary.termsAndConditions.join("\n")}
+                    onChange={(e) =>
+                      setData((prev) => ({
+                        ...prev,
+                        summary: {
+                          ...prev.summary,
+                          termsAndConditions: e.target.value.split(/\r?\n/),
+                        },
                       }))
                     }
                   />
