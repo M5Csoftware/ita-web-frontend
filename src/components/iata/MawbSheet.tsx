@@ -343,7 +343,7 @@ export function MawbSheet({
               </div>
 
               <div className="font-bold text-[16px] tracking-wider text-right">
-                {fullAwbNo}
+                {data.hawbNumber ? `HAWB NO:${data.hawbNumber}` : fullAwbNo}
               </div>
             </div>
 
@@ -461,7 +461,7 @@ export function MawbSheet({
                 </div>
 
                 <div className="w-[54.8%] p-2 flex flex-col justify-start">
-                  <div className="font-bold text-[10px] tracking-wider uppercase text-neutral-900 pl-0.5 pt-0.5">
+                  <div className="font-bold text-[10px] tracking-wider uppercase text-neutral-900 pl-0.5 pt-0.5 whitespace-pre-line">
                     {data.accountingInfo || "FREIGHT PREPAID"}
                   </div>
                 </div>
@@ -1295,7 +1295,7 @@ export function MawbSheet({
                   </div>
 
                   <div className="font-bold text-[12px] tracking-wider text-right mt-1 pr-1">
-                    {fullAwbNo}
+                    {data.hawbNumber ? `HAWB NO:${data.hawbNumber}` : fullAwbNo}
                   </div>
                 </div>
               </div>

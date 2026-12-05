@@ -203,7 +203,10 @@ function buildMawbData(
       iataCode: issuingAgentIataCode,
       accountNo: m.issuingAgentIataCode || "",
     },
-    accountingInfo: "FREIGHT PREPAID",
+    accountingInfo:
+      hawbs.length > 0
+        ? `FREIGHT PREPAID\n\nHAWB# ${hawbs.map((h) => h.hawbNumber).join(",")}`
+        : "FREIGHT PREPAID",
     routing: {
       departureAirport: m.origin || "DELHI",
       to1: m.destination || "",
@@ -275,6 +278,10 @@ export const AwbConsolidationView: React.FC<AwbConsolidationViewProps> = ({
 
   const [selectedMawb, setSelectedMawb] = useState<MawbItem | null>(null);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [printHawbTarget, setPrintHawbTarget] = useState<{
+    mawb: MawbItem;
+    hawb: HawbDetails;
+  } | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [printActivePage, setPrintActivePage] = useState<"both" | "face" | "conditions">("both");
   const [modalZoom, setModalZoom] = useState<number>(1);
@@ -1194,20 +1201,34 @@ export const AwbConsolidationView: React.FC<AwbConsolidationViewProps> = ({
                               {h.handlingInfo || "—"}
                             </td>
                             <td className="py-2.5 px-4 text-right">
-                              {isLocked ? (
-                                <span className="text-xs text-slate-400 italic">
-                                  Locked
-                                </span>
-                              ) : (
+                              <div className="inline-flex items-center justify-end gap-1.5">
                                 <button
-                                  onClick={() => handleOpenEditHawb(mawb, h)}
-                                  className="px-3 py-1 bg-[#2C5EAD]/10 hover:bg-[#2C5EAD]/20 text-[#2C5EAD] border border-[#2C5EAD]/30 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1"
-                                  title="Edit HAWB details"
+                                  type="button"
+                                  onClick={() => {
+                                    setPrintHawbTarget({ mawb, hawb: h });
+                                    setEditorInitialViewMode("split");
+                                  }}
+                                  className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1"
+                                  title="Edit & Print HAWB PDF"
                                 >
-                                  <Pencil className="w-3.5 h-3.5" />
-                                  <span>Edit</span>
+                                  <Printer className="w-3.5 h-3.5" />
+                                  <span>Edit &amp; Print PDF</span>
                                 </button>
-                              )}
+                                {isLocked ? (
+                                  <span className="text-xs text-slate-400 italic px-1">
+                                    Locked
+                                  </span>
+                                ) : (
+                                  <button
+                                    onClick={() => handleOpenEditHawb(mawb, h)}
+                                    className="px-3 py-1 bg-[#2C5EAD]/10 hover:bg-[#2C5EAD]/20 text-[#2C5EAD] border border-[#2C5EAD]/30 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1"
+                                    title="Edit HAWB details"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5" />
+                                    <span>Edit</span>
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -1221,7 +1242,7 @@ export const AwbConsolidationView: React.FC<AwbConsolidationViewProps> = ({
         })}
       </div>
 
-      {/* Editable Print Modal */}
+      {/* Editable Print Modal (MAWB) */}
       {selectedMawb && (
         <MawbPrintEditorModal
           isOpen={isPrintModalOpen}
@@ -1232,6 +1253,67 @@ export const AwbConsolidationView: React.FC<AwbConsolidationViewProps> = ({
             copyDesignationFor(printCopyType),
             agentProfile,
           )}
+          copyType={printCopyType}
+          onCopyTypeChange={setPrintCopyType}
+          initialViewMode={editorInitialViewMode}
+        />
+      )}
+
+      {/* Editable Print Modal (HAWB) */}
+      {printHawbTarget && (
+        <MawbPrintEditorModal
+          isOpen={true}
+          onClose={() => setPrintHawbTarget(null)}
+          mawbNumber={printHawbTarget.hawb.hawbNumber}
+          initialData={(() => {
+            const base = buildMawbData(
+              printHawbTarget.mawb,
+              copyDesignationFor(printCopyType),
+              agentProfile,
+            );
+            const h = printHawbTarget.hawb;
+            const shipperText = [
+              h.shipperName,
+              h.shipperAddress,
+              h.shipperPhone ? `TEL: ${h.shipperPhone}` : "",
+              h.shipperGst ? `GST: ${h.shipperGst}` : "",
+            ]
+              .filter(Boolean)
+              .join("\n");
+            const consigneeText = [
+              h.consigneeName,
+              h.consigneeAddress,
+              h.consigneePhone ? `TEL: ${h.consigneePhone}` : "",
+              h.consigneeGst ? `GST: ${h.consigneeGst}` : "",
+            ]
+              .filter(Boolean)
+              .join("\n");
+            return {
+              ...base,
+              hawbNumber: h.hawbNumber,
+              shipper: {
+                ...base.shipper,
+                nameAndAddress: shipperText || base.shipper.nameAndAddress,
+              },
+              consignee: {
+                ...base.consignee,
+                nameAndAddress: consigneeText || base.consignee.nameAndAddress,
+              },
+              accountingInfo: `FREIGHT PREPAID\n\nHOUSE AIR WAYBILL: ${h.hawbNumber}\nMASTER AWB: ${printHawbTarget.mawb.mawbNumber}`,
+              items: [
+                {
+                  pieces: String(h.pieces ?? 0),
+                  grossWeight: String(h.grossWeightKg ?? 0),
+                  kgLb: "K",
+                  rateClass: "Q",
+                  chargeableWeight: String(h.chargeableWeightKg ?? h.grossWeightKg ?? 0),
+                  rateCharge: "",
+                  total: "",
+                  natureAndQuantityOfGoods: h.natureOfGoods || "CONSOLIDATED CARGO",
+                },
+              ],
+            };
+          })()}
           copyType={printCopyType}
           onCopyTypeChange={setPrintCopyType}
           initialViewMode={editorInitialViewMode}
