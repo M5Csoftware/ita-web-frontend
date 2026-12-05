@@ -24,6 +24,7 @@ export interface MawbRouteFlight {
 export interface MawbData {
   awbPrefix: string;              // "077"
   awbSerial: string;              // "5906 6545"
+  hawbNumber?: string;            // "SML1000051027344" (when rendering HAWB PDF)
   departureAirportCode: string;   // "DEL"
   carrierName?: string;           // "EGYPT AIR"
   copiesNotice?: string;
