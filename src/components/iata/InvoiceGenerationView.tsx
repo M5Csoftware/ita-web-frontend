@@ -38,6 +38,9 @@ import {
 } from "@/types/iata";
 import { calculateRateEngineCharges } from "@/lib/rate-engine";
 import { API_BASE } from "@/lib/api";
+import { InvoicePrintEditorModal } from "./InvoicePrintEditorModal";
+import type { TaxInvoiceData } from "@/types/tax-invoice";
+import { invoiceAmountInWords } from "@/lib/invoice-pdf-export";
 
 async function apiFetch<T>(
   path: string,
@@ -360,6 +363,8 @@ export const InvoiceGenerationView: React.FC<InvoiceGenerationViewProps> = ({
   const [correctionReason, setCorrectionReason] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [showCancelForm, setShowCancelForm] = useState(false);
+  const [printEditorInvoice, setPrintEditorInvoice] =
+    useState<CassInvoice | null>(null);
   const [invoiceFilter, setInvoiceFilter] = useState<"ALL" | InvoiceStatus>(
     "ALL",
   );
@@ -2320,7 +2325,7 @@ export const InvoiceGenerationView: React.FC<InvoiceGenerationViewProps> = ({
                           status !== "CANCELLED" &&
                           invoice.invoiceNumber && (
                             <button
-                              onClick={() => window.print()}
+                              onClick={() => setPrintEditorInvoice(invoice)}
                               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
                             >
                               <Printer className="h-3.5 w-3.5" /> Print / Save
@@ -2668,6 +2673,142 @@ export const InvoiceGenerationView: React.FC<InvoiceGenerationViewProps> = ({
           </div>
         </div>
       </section>
+
+      {printEditorInvoice && (
+        <InvoicePrintEditorModal
+          isOpen={true}
+          onClose={() => setPrintEditorInvoice(null)}
+          initialData={(() => {
+            const inv = printEditorInvoice;
+            const firstShipment = inv.shipmentDetails?.[0];
+            const gstRate = inv.gstRate ?? defaultGstRate;
+            const isCgstSgst = inv.gstType === "CGST_SGST";
+            const isIgst = inv.gstType === "IGST" || !inv.gstType;
+            const cgstPct = isCgstSgst ? gstRate / 2 : 0;
+            const sgstPct = isCgstSgst ? gstRate / 2 : 0;
+            const igstPct = isIgst ? gstRate : 0;
+
+            const rawLines =
+              inv.chargeLines && inv.chargeLines.length > 0
+                ? inv.chargeLines
+                : [
+                    { id: "freight", description: "AIR FREIGHT CHARGES", amount: inv.freightCharges || 0 },
+                    ...(inv.fuelSurcharge ? [{ id: "fuel", description: "FUEL SURCHARGE", amount: inv.fuelSurcharge }] : []),
+                    ...(inv.securitySurcharge ? [{ id: "security", description: "SECURITY SURCHARGE", amount: inv.securitySurcharge }] : []),
+                    ...(inv.handlingCharges ? [{ id: "handling", description: "HANDLING CHARGES", amount: inv.handlingCharges }] : []),
+                  ];
+
+            const items = rawLines.map((l, idx) => {
+              const amt = Number(l.amount) || 0;
+              const cgstAmt = Math.round(((amt * cgstPct) / 100) * 100) / 100;
+              const sgstAmt = Math.round(((amt * sgstPct) / 100) * 100) / 100;
+              const igstAmt = Math.round(((amt * igstPct) / 100) * 100) / 100;
+              return {
+                id: l.id,
+                srNo: idx + 1,
+                description: l.description,
+                sacHsn: inv.sacCode || sacCode || "996531",
+                rate: amt,
+                amount: amt,
+                nonGstExempt: 0,
+                taxableValue: amt,
+                cgstPercent: cgstPct,
+                cgstAmount: cgstAmt,
+                sgstPercent: sgstPct,
+                sgstAmount: sgstAmt,
+                igstPercent: igstPct,
+                igstAmount: igstAmt,
+                total: Math.round((amt + cgstAmt + sgstAmt + igstAmt) * 100) / 100,
+              };
+            });
+
+            const data: TaxInvoiceData = {
+              company: {
+                name: inv.companyName || agentProfile.name,
+                addressLine1: agentProfile.headOfficeAddress,
+                addressLine2: `${agentProfile.city}, ${agentProfile.country}`,
+                email: agentProfile.email,
+                tel: agentProfile.phone,
+                gstNo: agentProfile.gstNumber,
+                panNo: agentProfile.panNumber,
+                cinNo: "",
+                logoUrl: inv.companyLogoUrl || agentProfile.logoUrl || "/m5c-logo-nobg.svg",
+              },
+              recipient: {
+                name: inv.customerName,
+                address: inv.customerAddress || "",
+                panNo: "",
+                gstNo: inv.customerGstId || "",
+                state: "",
+              },
+              invoice: {
+                invoiceNo: inv.invoiceNumber || "DRAFT",
+                invoiceDate: inv.date,
+                dueDate: inv.dueDate || "",
+                placeOfSupply: firstShipment?.origin || agentProfile.city || "",
+                shipmentNo: firstShipment?.reference || inv.mawbNumber || "",
+                shipmentType: "AIR FREIGHT",
+              },
+              logistics: {
+                mawbNo: inv.mawbNumber || "",
+                mawbDate: inv.date || "",
+                hawbNo: firstShipment?.hawbNumber || "",
+                hawbDate: "",
+                sbNo: "",
+                sbDate: "",
+                boeNo: "",
+                boeDate: "",
+                exporterInvNo: "",
+                exporterInvDate: "",
+                cargoType: "GENERAL CARGO",
+                volume: "",
+                packages: firstShipment ? String(firstShipment.pieces) : "",
+                grossWeight: firstShipment ? String(firstShipment.grossWeightKg) : "",
+                grossWeightUnit: "Kgs",
+                chargeableWeight: firstShipment ? String(firstShipment.chargeableWeightKg) : "",
+                chargeableWeightUnit: "Kgs",
+                netWeight: "",
+                flightNo: firstShipment?.flightNumber || "",
+                flightDate: firstShipment?.flightDate || "",
+                airline: "",
+                shipperRef: "",
+                incoTerms: "",
+                shipper: "",
+                consignee: "",
+                placeOfReceipt: firstShipment?.origin || "",
+                loadingPort: firstShipment?.origin || "",
+                dischargePort: firstShipment?.destination || "",
+                placeOfDelivery: firstShipment?.destination || "",
+                destinationPort: firstShipment?.destination || "",
+              },
+              items,
+              bank: {
+                bankName: inv.companyBankDetails || agentProfile.bankDetails || "",
+                branch: "",
+                accountNo: "",
+                neftRtgs: "",
+                swiftCode: "",
+                irn: "",
+              },
+              summary: {
+                advanceReceived: 0,
+                roundOff: 0,
+                taxPayableOnReverseCharge: 0,
+                amountInWords: invoiceAmountInWords(inv.totalAmount),
+                remark: inv.remarks || "",
+                termsAndConditions: (
+                  inv.companyTerms ||
+                  agentProfile.terms ||
+                  "1. Payment due by the due date shown above.\n2. All disputes subject to local jurisdiction."
+                )
+                  .split(/\r?\n/)
+                  .filter(Boolean),
+              },
+            };
+            return data;
+          })()}
+        />
+      )}
     </div>
   );
 };
